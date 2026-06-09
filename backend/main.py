@@ -1,17 +1,31 @@
 """
 main.py — FastAPI application entry point for VoiceDesk.
 
-Run with: uvicorn main:app --reload --host 0.0.0.0 --port 8000
+Run locally:  uvicorn main:app --reload --host 0.0.0.0 --port 8000
+Run in cloud:  uvicorn main:app --host 0.0.0.0 --port $PORT
 """
 
+import os
 from pathlib import Path
 
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from routes.voice import router as voice_router
 from utils.ffmpeg_setup import ensure_ffmpeg
+
+load_dotenv()
+
+# Comma-separated list of frontend URLs allowed to call this API (CORS).
+# Example: http://localhost:5173,https://voicedesk.netlify.app
+_default_origins = "http://localhost:5173"
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("ALLOWED_ORIGINS", _default_origins).split(",")
+    if origin.strip()
+]
 
 # ---------------------------------------------------------------------------
 # Application instance
@@ -28,7 +42,7 @@ app = FastAPI(
 # ---------------------------------------------------------------------------
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

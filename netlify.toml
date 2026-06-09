@@ -1,0 +1,12 @@
+# Netlify — hosts the React frontend (static Vite build).
+# Place this file at the Git repo root. Backend deploys separately (see README).
+
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

@@ -5,8 +5,13 @@
  * LLM response text, and a URL to the synthesized TTS file.
  */
 
-/** Base URL of the FastAPI server (no trailing slash). */
-const API_BASE = "http://localhost:8000";
+/**
+ * Base URL of the FastAPI server (no trailing slash).
+ * Set VITE_API_URL at build time for production (e.g. Netlify env vars).
+ */
+const API_BASE =
+  import.meta.env.VITE_API_URL?.replace(/\/$/, "") ||
+  "http://localhost:8000";
 
 /** Successful response shape from POST /api/process-voice */
 export interface VoiceProcessResult {

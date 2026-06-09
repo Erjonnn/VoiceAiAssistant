@@ -1,0 +1,20 @@
+# Render Blueprint — one-click backend deploy (optional).
+# Docs: https://render.com/docs/blueprint-spec
+#
+# After deploy, set ALLOWED_ORIGINS to your Netlify URL in the Render dashboard.
+
+services:
+  - type: web
+    name: voicedesk-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: starter
+    healthCheckPath: /
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: PYTHONUNBUFFERED
+        value: "1"

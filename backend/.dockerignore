@@ -1,0 +1,8 @@
+tmp/
+bin/
+static/output.*
+__pycache__/
+*.pyc
+.env
+.venv/
+venv/
