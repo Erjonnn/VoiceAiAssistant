@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+openai-whisper
+groq
+pyttsx3
+python-multipart
+python-dotenv
+soundfile
+numpy
