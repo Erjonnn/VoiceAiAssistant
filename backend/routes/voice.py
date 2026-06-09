@@ -13,6 +13,7 @@ from services.llm import get_response
 from services.transcriber import _get_model, transcribe
 from services.tts import speak
 from utils.audio import cleanup, save_upload
+from utils.ffmpeg_setup import ffmpeg_status
 
 router = APIRouter()
 
@@ -31,6 +32,7 @@ async def health():
     """
     whisper_status = "loaded"
     groq_status = "connected"
+    ffmpeg_ok = ffmpeg_status()
     try:
         _get_model()
     except Exception:
@@ -46,6 +48,7 @@ async def health():
         "status": "healthy",
         "whisper": whisper_status,
         "groq": groq_status,
+        "ffmpeg": ffmpeg_ok,
     }
 
 
@@ -92,6 +95,27 @@ async def process_voice(audio: UploadFile = File(...)):
         }
     except HTTPException:
         raise
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=(
+                "ffmpeg not found — required for speech-to-text. "
+                "Restart the backend after running: pip install imageio-ffmpeg"
+            ),
+        ) from exc
+    except OSError as exc:
+        if getattr(exc, "winerror", None) == 2 or exc.errno == 2:
+            raise HTTPException(
+                status_code=500,
+                detail=(
+                    "ffmpeg not found — required to decode microphone audio. "
+                    "Run: pip install imageio-ffmpeg then restart uvicorn."
+                ),
+            ) from exc
+        raise HTTPException(
+            status_code=500,
+            detail=f"Voice processing failed: {exc}",
+        ) from exc
     except Exception as exc:
         raise HTTPException(
             status_code=500,

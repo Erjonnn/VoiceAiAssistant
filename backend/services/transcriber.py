@@ -7,6 +7,8 @@ and transcribes audio files locally.
 
 import whisper
 
+from utils.ffmpeg_setup import ensure_ffmpeg
+
 # Load the Whisper model once at import time so every request reuses the same weights.
 # Reloading per request would add 5–15+ seconds of startup latency on CPU.
 # "base" is a good balance: ~74M parameters, reasonable accuracy, modest RAM/CPU use.
@@ -27,6 +29,8 @@ def transcribe(audio_path: str) -> str:
 
     Whisper accepts common formats (wav, mp3, webm, etc.) as long as ffmpeg is available.
     """
+    # Bundle or locate ffmpeg before Whisper shells out (fixes WinError 2 on Windows).
+    ensure_ffmpeg()
     model = _get_model()
     result = model.transcribe(audio_path)
     # result["text"] may include leading/trailing whitespace from the decoder.

@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from routes.voice import router as voice_router
+from utils.ffmpeg_setup import ensure_ffmpeg
 
 # ---------------------------------------------------------------------------
 # Application instance
@@ -45,6 +46,12 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 # API routes — voice pipeline lives under /api prefix.
 # ---------------------------------------------------------------------------
 app.include_router(voice_router, prefix="/api", tags=["voice"])
+
+
+@app.on_event("startup")
+async def startup_ffmpeg():
+    """Wire bundled ffmpeg into PATH before the first voice request."""
+    ensure_ffmpeg()
 
 
 @app.get("/")

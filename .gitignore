@@ -4,6 +4,7 @@ __pycache__/
 *.pyc
 .env
 backend/tmp/
+backend/bin/
 backend/static/output.*
 .venv/
 venv/
